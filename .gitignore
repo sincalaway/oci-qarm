@@ -4,4 +4,4 @@ result.json
 *.state.json
 *.lock
 dist/
-/oci-hunter
+/oci-qarm

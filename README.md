@@ -1,4 +1,4 @@
-# oci-hunter —— 甲骨文云免费 ARM 实例抢机器（Go 重写版）
+# oci-qarm —— 甲骨文云免费 ARM 实例抢机器（Go 重写版）
 
 > 完整复刻自 [ethereaglehq/oracle-free-tier-instance-hunter](https://github.com/ethereaglehq/oracle-free-tier-instance-hunter)（bash 版 `a1-hunter.sh`），用 Go 重写并做了一系列优化。
 > 配置变量名与原版完全兼容，旧的 `config.env` 可以直接拿来用。
@@ -18,7 +18,7 @@ InternalError: Out of host capacity.
 
 ## 为什么用 Go 重写
 
-| | 原版 a1-hunter.sh | oci-hunter (Go) |
+| | 原版 a1-hunter.sh | oci-qarm (Go) |
 |---|---|---|
 | 依赖 | bash + OCI CLI（Python）+ curl + jq | **无**，单个 ~5 MB 静态二进制 |
 | 每次 API 调用开销 | 启动一次 Python CLI（约 1–2 秒、几十 MB 内存） | 直接 HTTPS，毫秒级、内存 <15 MB |
@@ -48,10 +48,10 @@ InternalError: Out of host capacity.
 
 ```bash
 # 以 Linux ARM64 为例，其他平台换成对应文件
-chmod +x oci-hunter-linux-arm64 && sudo mv oci-hunter-linux-arm64 /usr/local/bin/oci-hunter
+chmod +x oci-qarm-linux-arm64 && sudo mv oci-qarm-linux-arm64 /usr/local/bin/oci-qarm
 
-oci-hunter --dry-run        # 先看看自动解析出了什么
-oci-hunter                  # 然后开抢
+oci-qarm --dry-run        # 先看看自动解析出了什么
+oci-qarm                  # 然后开抢
 ```
 
 compartment、可用域、子网、镜像全部自动发现，大多数人不需要任何配置。
@@ -59,23 +59,23 @@ compartment、可用域、子网、镜像全部自动发现，大多数人不需
 还没有 VCN？让它帮你建：
 
 ```bash
-oci-hunter --create-network
+oci-qarm --create-network
 ```
 
 从源码构建（需要 Go 1.22+）：
 
 ```bash
-go build -trimpath -ldflags "-s -w" -o oci-hunter .
+go build -trimpath -ldflags "-s -w" -o oci-qarm .
 make dist   # 交叉编译全部平台到 dist/
 ```
 
 ## 常用命令
 
 ```bash
-oci-hunter -c /path/config.env      # 指定配置文件
-oci-hunter --test-notify            # 测试通知渠道是否配置正确
-oci-hunter --stats                  # 查看跨重启的累计统计（尝试次数、限流比例等）
-SHAPE=VM.Standard.E2.1.Micro oci-hunter   # 改抢 x86 小鸡（几乎随时有货）
+oci-qarm -c /path/config.env      # 指定配置文件
+oci-qarm --test-notify            # 测试通知渠道是否配置正确
+oci-qarm --stats                  # 查看跨重启的累计统计（尝试次数、限流比例等）
+SHAPE=VM.Standard.E2.1.Micro oci-qarm   # 改抢 x86 小鸡（几乎随时有货）
 ```
 
 退出码：`0` 成功或已有实例 · `1` 配置错误 · `2` 认证失败 · `3` 临时网络错误（可重试）· `130` 被中断。
@@ -85,12 +85,12 @@ SHAPE=VM.Standard.E2.1.Micro oci-hunter   # 改抢 x86 小鸡（几乎随时有�
 笔记本一合盖就不抢了，而机会往往只有几秒，经常在你睡觉时出现。放到树莓派、便宜 VPS，或者你另一个甲骨文账号里的机器上：
 
 ```bash
-sudo mkdir -p /opt/oci-hunter && sudo cp config.env /opt/oci-hunter/
-sudo chown -R ubuntu /opt/oci-hunter
-sudo cp oci-hunter.service /etc/systemd/system/
+sudo mkdir -p /opt/oci-qarm && sudo cp config.env /opt/oci-qarm/
+sudo chown -R ubuntu /opt/oci-qarm
+sudo cp oci-qarm.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now oci-hunter
-journalctl -u oci-hunter -f
+sudo systemctl enable --now oci-qarm
+journalctl -u oci-qarm -f
 ```
 
 `enable` 是关键 —— 机器重启后会自动拉起。成功或已有实例时进程以 0 退出，systemd 不会再拉起；网络临时故障会自动重启；认证失败不会无意义地反复重启。
@@ -98,11 +98,11 @@ journalctl -u oci-hunter -f
 Docker：
 
 ```bash
-docker build -t oci-hunter .
-docker run -d --restart=on-failure --name oci-hunter \
+docker build -t oci-qarm .
+docker run -d --restart=on-failure --name oci-qarm \
   -v ~/.oci:/home/nonroot/.oci:ro \
   -v ~/.ssh/id_ed25519.pub:/home/nonroot/.ssh/id_ed25519.pub:ro \
-  -v $PWD:/data oci-hunter
+  -v $PWD:/data oci-qarm
 ```
 
 > Docker 中 `~/.oci/config` 的 `key_file` 请写成 `~/.oci/xxx.pem` 这种相对 home 的形式，或改成容器内路径。
@@ -153,7 +153,7 @@ docker run -d --restart=on-failure --name oci-hunter \
 | **120s** | **353 次** | 7 次 | 2% |
 | 60s | 282 次 | 160 次 | **36%** |
 
-间隔减半，真实尝试反而少了 20%。所以默认 120 秒。想自己实验，看 `oci-hunter --stats` 里的限流比例，而不是总次数。
+间隔减半，真实尝试反而少了 20%。所以默认 120 秒。想自己实验，看 `oci-qarm --stats` 里的限流比例，而不是总次数。
 本版本每轮只发 1 个请求（原版 2 个），同样的间隔下对限流器更友好。
 
 ### 可以去别的区域抢吗？
@@ -177,8 +177,8 @@ docker run -d --restart=on-failure --name oci-hunter \
 ## 踩过的坑（来自原项目，仍然适用）
 
 - **用 systemd，不要用 `nohup`**。宿主机重启后 nohup 的进程不会回来。
-- **不要用 `pgrep -f` 远程检查进程是否存活**，它会匹配到 SSH 命令自身。用 `systemctl is-active oci-hunter`。
-- **每个租户只跑一个 hunter**。两个循环互相抢只会触发更多 429。本版本用文件锁在单机上强制执行。
+- **不要用 `pgrep -f` 远程检查进程是否存活**，它会匹配到 SSH 命令自身。用 `systemctl is-active oci-qarm`。
+- **每个租户只跑一个抢机进程**。两个循环互相抢只会触发更多 429。本版本用文件锁在单机上强制执行。
 - **删除已有免费实例前三思**。在紧张的区域，放弃意味着重新排队；而 6 月减半后，旧的 4/24 实例一旦删除就无法按原规格重建。
 
 ## 开发

@@ -39,7 +39,7 @@ WEBHOOK_URL='https://x/$NOT_EXPANDED'
 	if c.WebhookURL != "https://x/$NOT_EXPANDED" {
 		t.Fatalf("单引号不应展开: %s", c.WebhookURL)
 	}
-	if c.LogFile != filepath.Join(dir, "oci-hunter.log") {
+	if c.LogFile != filepath.Join(dir, "oci-qarm.log") {
 		t.Fatalf("相对路径应基于配置文件目录: %s", c.LogFile)
 	}
 }

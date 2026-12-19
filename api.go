@@ -172,7 +172,7 @@ func (c *Client) CreatePublicNetwork(ctx context.Context, compartment string, lo
 	var vcn ocidObj
 	if _, err := c.Do(ctx, http.MethodPost, c.CoreURL+"/vcns", map[string]any{
 		"compartmentId": compartment, "cidrBlocks": []string{"10.0.0.0/16"},
-		"displayName": "oci-hunter-vcn", "dnsLabel": "ocihunter",
+		"displayName": "oci-qarm-vcn", "dnsLabel": "ociqarm",
 	}, &vcn, nil); err != nil {
 		return "", fmt.Errorf("创建 VCN 失败: %w", err)
 	}
@@ -184,7 +184,7 @@ func (c *Client) CreatePublicNetwork(ctx context.Context, compartment string, lo
 
 	var igw ocidObj
 	if _, err := c.Do(ctx, http.MethodPost, c.CoreURL+"/internetGateways", map[string]any{
-		"compartmentId": compartment, "vcnId": vcn.ID, "isEnabled": true, "displayName": "oci-hunter-igw",
+		"compartmentId": compartment, "vcnId": vcn.ID, "isEnabled": true, "displayName": "oci-qarm-igw",
 	}, &igw, nil); err != nil {
 		return "", fmt.Errorf("创建 Internet Gateway 失败: %w", err)
 	}
@@ -203,7 +203,7 @@ func (c *Client) CreatePublicNetwork(ctx context.Context, compartment string, lo
 	var sn ocidObj
 	if _, err := c.Do(ctx, http.MethodPost, c.CoreURL+"/subnets", map[string]any{
 		"compartmentId": compartment, "vcnId": vcn.ID, "cidrBlock": "10.0.0.0/24",
-		"displayName": "oci-hunter-public", "dnsLabel": "public", "prohibitPublicIpOnVnic": false,
+		"displayName": "oci-qarm-public", "dnsLabel": "public", "prohibitPublicIpOnVnic": false,
 		"routeTableId": v.DefaultRouteTableID,
 	}, &sn, nil); err != nil {
 		return "", fmt.Errorf("创建子网失败: %w", err)

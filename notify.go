@@ -66,7 +66,7 @@ func (n *Notifier) Send(title, body string) (failed int) {
 	}
 	if c.BarkURL != "" {
 		jobs = append(jobs, job{"bark", func(ctx context.Context) error {
-			return n.postJSON(ctx, c.BarkURL, map[string]any{"title": title, "body": body, "group": "oci-hunter", "level": "timeSensitive"})
+			return n.postJSON(ctx, c.BarkURL, map[string]any{"title": title, "body": body, "group": "oci-qarm", "level": "timeSensitive"})
 		}})
 	}
 	if c.ServerChanKey != "" {

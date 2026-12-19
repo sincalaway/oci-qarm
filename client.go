@@ -51,7 +51,7 @@ func NewClient(p *OCIProfile, domain, endpointOverride string) *Client {
 		Signer:      &Signer{KeyID: p.KeyID(), Key: p.Key},
 		CoreURL:     core,
 		IdentityURL: ident,
-		UserAgent:   "oci-hunter/" + version,
+		UserAgent:   "oci-qarm/" + version,
 	}
 }
 

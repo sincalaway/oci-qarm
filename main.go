@@ -27,10 +27,10 @@ func (l *Logger) Printf(format string, a ...any) {
 	fmt.Fprintf(l.w, "%s  %s\n", time.Now().Format("2006-01-02 15:04:05"), fmt.Sprintf(format, a...))
 }
 
-const usage = `oci-hunter —— 持续向 Oracle Cloud 申请 Always Free 实例，直到抢到为止。
+const usage = `oci-qarm —— 持续向 Oracle Cloud 申请 Always Free 实例，直到抢到为止。
 
 用法:
-  oci-hunter [选项] [config.env]
+  oci-qarm [选项] [config.env]
 
 选项:
   -c, --config FILE     配置文件（默认 ./config.env，不存在则忽略）
@@ -52,7 +52,7 @@ const usage = `oci-hunter —— 持续向 Oracle Cloud 申请 Always Free 实�
 func main() { os.Exit(run()) }
 
 func run() int {
-	fs := flag.NewFlagSet("oci-hunter", flag.ContinueOnError)
+	fs := flag.NewFlagSet("oci-qarm", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprint(os.Stderr, usage) }
 	var cfgPath string
 	var dry, createNet, testNotify, showVer, stats bool
@@ -72,7 +72,7 @@ func run() int {
 		return 1
 	}
 	if showVer {
-		fmt.Println("oci-hunter", version)
+		fmt.Println("oci-qarm", version)
 		return 0
 	}
 	explicit := cfgPath != ""
@@ -129,7 +129,7 @@ func run() int {
 			return 1
 		}
 		log.Printf("向 %v 发送测试通知…", ch)
-		if notifier.Send("oci-hunter 测试通知", "如果你看到这条消息，说明通知配置正确。") > 0 {
+		if notifier.Send("oci-qarm 测试通知", "如果你看到这条消息，说明通知配置正确。") > 0 {
 			return 1
 		}
 		log.Printf("全部发送成功")

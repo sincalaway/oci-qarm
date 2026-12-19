@@ -216,10 +216,10 @@ func LoadConfig(path string, explicit bool) (*Config, error) {
 		ExistingCheckEvery: int(num("EXISTING_CHECK_EVERY", 30)),
 		HeartbeatHours:     num("HEARTBEAT_HOURS", 0),
 
-		LogFile:    file("LOG_FILE", "oci-hunter.log"),
+		LogFile:    file("LOG_FILE", "oci-qarm.log"),
 		ResultFile: file("RESULT_FILE", "result.json"),
-		StateFile:  file("STATE_FILE", "oci-hunter.state.json"),
-		LockFile:   file("LOCK_FILE", "oci-hunter.lock"),
+		StateFile:  file("STATE_FILE", "oci-qarm.state.json"),
+		LockFile:   file("LOCK_FILE", "oci-qarm.lock"),
 
 		TelegramToken:   str("TELEGRAM_BOT_TOKEN", ""),
 		TelegramChatID:  str("TELEGRAM_CHAT_ID", ""),

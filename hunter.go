@@ -236,7 +236,7 @@ func (h *Hunter) Run(ctx context.Context) error {
 	if c.IsFlex() {
 		shape += fmt.Sprintf(" %g/%gGB", c.OCPUs, c.MemoryGB)
 	}
-	h.log.Printf("=== oci-hunter %s 启动 —— %s，%d 个可用域，每 %s 一次（累计已尝试 %d 次）===",
+	h.log.Printf("=== oci-qarm %s 启动 —— %s，%d 个可用域，每 %s 一次（累计已尝试 %d 次）===",
 		version, shape, len(h.ads), c.Interval, st.Attempts)
 
 	backoff := c.Interval
@@ -252,7 +252,7 @@ func (h *Hunter) Run(ctx context.Context) error {
 		}
 		if !deadline.IsZero() && time.Now().After(deadline) {
 			h.log.Printf("=== 已到 %g 天期限，未抢到实例，退出 ===", c.DeadlineDays)
-			h.notify.Send("oci-hunter 已到期限", fmt.Sprintf("%g 天内未抢到 %s，累计尝试 %d 次。", c.DeadlineDays, shape, st.Attempts))
+			h.notify.Send("oci-qarm 已到期限", fmt.Sprintf("%g 天内未抢到 %s，累计尝试 %d 次。", c.DeadlineDays, shape, st.Attempts))
 			return nil
 		}
 		h.heartbeat(shape)
@@ -329,7 +329,7 @@ func (h *Hunter) Run(ctx context.Context) error {
 				consecutiveLimit++
 				h.log.Printf("#%d [%s] %s: %s", n, shortAD(ad), ae.Code, msg)
 				if consecutiveLimit == 20 {
-					h.notify.Send("oci-hunter 警告", "连续 20 次 "+ae.Code+"："+msg+"\n可能已有实例占用了免费额度，或 OCPUS/MEMORY_GB 超出上限。")
+					h.notify.Send("oci-qarm 警告", "连续 20 次 "+ae.Code+"："+msg+"\n可能已有实例占用了免费额度，或 OCPUS/MEMORY_GB 超出上限。")
 				}
 
 			case ae.Status == 401 || ae.Status == 404 || ae.Code == "NotAuthenticated" || ae.Code == "NotAuthorizedOrNotFound":
@@ -433,7 +433,7 @@ func (h *Hunter) heartbeat(shape string) {
 		return
 	}
 	if !st.LastBeatSent.IsZero() || st.Attempts > 0 {
-		h.notify.Send("oci-hunter 仍在运行", fmt.Sprintf("%s：已运行 %s，累计 %d 次，容量不足 %d，限流 %d。最近: %s",
+		h.notify.Send("oci-qarm 仍在运行", fmt.Sprintf("%s：已运行 %s，累计 %d 次，容量不足 %d，限流 %d。最近: %s",
 			shape, since(st.FirstStart), st.Attempts, st.Capacity, st.RateLimited, st.LastError))
 	}
 	st.LastBeatSent = time.Now()
@@ -451,7 +451,7 @@ func (h *Hunter) classifyFatal(err error) error {
 func (h *Hunter) fatal(msg string) error {
 	h.state.LastError = msg
 	h.state.Save()
-	h.notify.Send("oci-hunter 已停止", msg)
+	h.notify.Send("oci-qarm 已停止", msg)
 	h.exitCode = 2
 	return fmt.Errorf("%w: %s", errFatal, msg)
 }
