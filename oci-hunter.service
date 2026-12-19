@@ -1,0 +1,32 @@
+# 安装：
+#   sudo install -m755 oci-hunter /usr/local/bin/
+#   sudo mkdir -p /opt/oci-hunter && sudo cp config.env /opt/oci-hunter/
+#   sudo cp oci-hunter.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now oci-hunter
+#   journalctl -u oci-hunter -f
+#
+# User= 需要能读到 ~/.oci/config 和私钥；按需修改。
+
+[Unit]
+Description=Hunt for Oracle Cloud Always Free capacity
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/oci-hunter
+ExecStart=/usr/local/bin/oci-hunter -c /opt/oci-hunter/config.env
+# 成功或已有实例时退出码为 0，不会被重启；网络/崩溃等异常才重启。
+# 认证失败（退出码 2）重启也没用，不再拉起。
+Restart=on-failure
+RestartSec=120
+RestartPreventExitStatus=1 2
+# 加固
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/oci-hunter
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
