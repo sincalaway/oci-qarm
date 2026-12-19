@@ -44,7 +44,7 @@ InternalError: Out of host capacity.
 1. **准备 API Key**：控制台右上角头像 → 我的概要信息 → API 密钥 → 添加 API 密钥 → 下载私钥，把页面给出的配置片段粘到 `~/.oci/config`，`key_file` 指向私钥。
    （已经装过 OCI CLI 并跑过 `oci setup config` 的，什么都不用做。）
 2. **准备 SSH 公钥**：没有就 `ssh-keygen -t ed25519`。
-3. **下载并运行**（[Releases](https://github.com/sincalaway/oci-hunter/releases) 页面下载对应平台文件）：
+3. **下载并运行**（[Releases](https://github.com/sincalaway/oci-qarm/releases) 页面下载对应平台文件）：
 
 ```bash
 # 以 Linux ARM64 为例，其他平台换成对应文件
