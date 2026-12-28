@@ -107,6 +107,18 @@ docker run -d --restart=on-failure --name oci-qarm \
 
 > Docker 中 `~/.oci/config` 的 `key_file` 请写成 `~/.oci/xxx.pem` 这种相对 home 的形式，或改成容器内路径。
 
+## 抢机频率
+
+默认 **每 120 秒尝试一次**，每次再额外随机等待 0~15 秒，实际约 **2 分 ~ 2 分 15 秒一次**（每天约 650 次）。
+
+- 每次只发 1 个创建请求，多个可用域（AD）**轮流**尝试，不会一次把所有 AD 都打一遍。
+- 遇到容量不足（Out of host capacity）：按正常间隔继续。
+- 遇到 429 限流：等待时间**翻倍**（240 → 480 → 900 秒），最长 `MAX_BACKOFF`（默认 900 秒 = 15 分钟）；服务端给了 `Retry-After` 则以它为准。恢复正常后回到 120 秒。
+- 网络错误或意外错误：同样指数退避，上限 15 分钟。
+- 每 30 次尝试（`EXISTING_CHECK_EVERY`）顺带查一次是否已有实例，避免重复创建。
+
+调整方法：改 `config.env` 里的 `INTERVAL`、`JITTER`、`MAX_BACKOFF`，或临时用环境变量覆盖，如 `INTERVAL=180 oci-qarm`。**不建议把 `INTERVAL` 调到 60 秒以下**，实测间隔减半反而因限流让有效尝试少了 20%（见 FAQ）。
+
 ## 配置
 
 所有项都可选。复制 `config.example.env` 为 `config.env` 修改即可。优先级：默认值 < config.env < 环境变量 < 命令行参数。
